@@ -13,7 +13,6 @@ if (!SECRET) {
   throw new Error('JWT_SECRET environment variable is required');
 }
 
-// TiDB Cloud database connection
 const sslConfig = process.env.DB_CA_CERT
   ? {
       ca: process.env.DB_CA_CERT.replace(/\\n/g, '\n'),
@@ -79,22 +78,42 @@ const diff = (a, b) =>
       new Date(a + 'T00:00:00Z')) / 864e5
   );
 
+function taskStart(t) {
+  return t.task_start_date || t.task_date;
+}
+
+function taskEnd(t) {
+  return t.task_end_date || taskStart(t);
+}
+
 function hits(t, d) {
-  const n = diff(t.task_date, d);
-  if (n < 0) return false;
+  const start = taskStart(t);
+  const end = taskEnd(t);
+
+  if (d < start || d > end) return false;
+
+  const n = diff(start, d);
 
   switch (t.recurrence_rule) {
-    case 'daily': return true;
-    case 'weekly': return n % 7 === 0;
-    case 'monthly': return d.slice(8) === t.task_date.slice(8);
-    default: return n === 0;
+    case 'daily':
+      return true;
+
+    case 'weekly':
+      return n % 7 === 0;
+
+    case 'monthly':
+      return d.slice(8) === start.slice(8);
+
+    default:
+      return n === 0;
   }
 }
 
 const SEL = `
 SELECT
   t.task_id,t.parent_id,t.title,t.description,t.category_id,
-  c.name category,t.task_date,t.start_time,t.end_time,
+  c.name category,t.task_date,t.task_start_date,t.task_end_date,
+  t.start_time,t.end_time,
   t.priority,t.status,t.reminder_at,
   TIMESTAMPDIFF(
     MINUTE,
@@ -128,8 +147,28 @@ function clean(b, old = {}) {
   if (!v.title || v.title.length > 200)
     e.push('Title is required (max 200 characters)');
 
-  if (!D.test(v.task_date || ''))
-    e.push('Pick a date');
+  v.task_start_date =
+    v.task_start_date || v.task_date || null;
+
+  v.task_end_date =
+    v.task_end_date || v.task_start_date;
+
+  if (!D.test(v.task_start_date || ''))
+    e.push('Pick a start date');
+
+  if (!D.test(v.task_end_date || ''))
+    e.push('Pick an end date');
+
+  if (
+    D.test(v.task_start_date || '') &&
+    D.test(v.task_end_date || '') &&
+    v.task_end_date < v.task_start_date
+  ) {
+    e.push('End date must be on or after start date');
+  }
+
+  // Keep the original task_date field for compatibility.
+  v.task_date = v.task_start_date;
 
   if (!T.test(v.start_time || '') || !T.test(v.end_time || ''))
     e.push('Set a start and end time');
@@ -144,7 +183,10 @@ function clean(b, old = {}) {
 
   if (v.reminder_minutes === '' || v.reminder_minutes == null)
     v.reminder_minutes = null;
-  else if (!Number.isInteger(+v.reminder_minutes) || +v.reminder_minutes < 0)
+  else if (
+    !Number.isInteger(+v.reminder_minutes) ||
+    +v.reminder_minutes < 0
+  )
     e.push('Invalid reminder');
   else
     v.reminder_minutes = +v.reminder_minutes;
@@ -196,9 +238,12 @@ async function occ(uid, from, to, f = {}) {
   }
 
   if (ranged) {
-    w.push('t.task_date<=?');
+    w.push('COALESCE(t.task_start_date,t.task_date)<=?');
     a.push(to);
-    w.push("(t.recurrence_rule<>'none' OR t.task_date>=?)");
+
+    w.push(
+      "COALESCE(t.task_end_date,COALESCE(t.task_start_date,t.task_date))>=?"
+    );
     a.push(from);
   }
 
@@ -218,6 +263,7 @@ async function occ(uid, from, to, f = {}) {
   );
 
   const sm = {};
+
   subs.forEach(s =>
     (sm[s.parent_id] = sm[s.parent_id] || []).push(s)
   );
@@ -239,7 +285,11 @@ async function occ(uid, from, to, f = {}) {
     const st = sm[t.task_id] || [];
 
     if (!ranged) {
-      out.push({ ...t, occ_date: t.task_date, subtasks: st });
+      out.push({
+        ...t,
+        occ_date: taskStart(t),
+        subtasks: st
+      });
       continue;
     }
 
@@ -410,6 +460,8 @@ app.post('/api/tasks', auth, wrap(async (q, s) => {
       title: body.title,
       parent_id: p.task_id,
       task_date: p.task_date,
+      task_start_date: p.task_start_date || p.task_date,
+      task_end_date: p.task_end_date || p.task_date,
       start_time: p.start_time,
       end_time: p.end_time,
       category_id: p.category_id,
@@ -432,8 +484,9 @@ app.post('/api/tasks', auth, wrap(async (q, s) => {
   const [r] = await pool.query(
     `INSERT INTO tasks
     (user_id,parent_id,title,description,category_id,task_date,
-    start_time,end_time,priority,reminder_at,recurrence_rule,notes)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    task_start_date,task_end_date,start_time,end_time,priority,
+    reminder_at,recurrence_rule,notes)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       q.uid,
       body.parent_id || null,
@@ -441,6 +494,8 @@ app.post('/api/tasks', auth, wrap(async (q, s) => {
       v.description,
       v.category_id,
       v.task_date,
+      v.task_start_date,
+      v.task_end_date,
       v.start_time,
       v.end_time,
       v.priority,
@@ -482,14 +537,19 @@ app.put('/api/tasks/:id', auth, wrap(async (q, s) => {
     return s.status(400).json({ error: e.join('. ') });
 
   await pool.query(
-    `UPDATE tasks SET title=?,description=?,category_id=?,task_date=?,
-    start_time=?,end_time=?,priority=?,reminder_at=?,recurrence_rule=?,
-    notes=? WHERE task_id=? AND user_id=?`,
+    `UPDATE tasks SET
+    title=?,description=?,category_id=?,task_date=?,
+    task_start_date=?,task_end_date=?,
+    start_time=?,end_time=?,priority=?,reminder_at=?,
+    recurrence_rule=?,notes=?
+    WHERE task_id=? AND user_id=?`,
     [
       v.title,
       v.description,
       v.category_id,
       v.task_date,
+      v.task_start_date,
+      v.task_end_date,
       v.start_time,
       v.end_time,
       v.priority,
@@ -602,10 +662,8 @@ app.use('/api', (q, s) =>
   s.status(404).json({ error: 'Not found' })
 );
 
-// Vercel serverless export
 module.exports = app;
 
-// Local development
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {

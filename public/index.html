@@ -1,212 +1,1087 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LIFEOS · Schedule</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+
 <style>
 :root{--bg:#eef1f6;--panel:#fff;--ink:#101828;--mute:#667085;--line:#d9dfe9;--acc:#2f4bff;--hi:#d92d4b;--med:#e08a00;--lo:#2a9d6f;--ok:#2a9d6f}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 'Instrument Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 'Instrument Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px}
-button:hover{border-color:var(--acc)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-button.danger{color:var(--hi)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.danger{color:var(--hi)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 24px;background:var(--ink);color:#fff}
-header b{font-size:20px;letter-spacing:.04em;margin-right:12px}header nav{display:flex;gap:4px}
-header nav button{background:none;border:0;color:#cfd6e6;border-radius:6px}header nav button.on{background:#fff;color:var(--ink);font-weight:600}
-header .sp{flex:1}header span{color:#cfd6e6}header button.out{background:none;color:#fff;border-color:#475066}
+header b{font-size:20px;letter-spacing:.04em;margin-right:12px}
+header nav{display:flex;gap:4px}
+header nav button{background:none;border:0;color:#cfd6e6;border-radius:6px}
+header nav button.on{background:#fff;color:var(--ink);font-weight:600}
+header .sp{flex:1}
+header span{color:#cfd6e6}
+header button.out{background:none;color:#fff;border-color:#475066}
 main{max-width:1180px;margin:0 auto;padding:18px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.bar input{flex:2;min-width:180px}.bar select{flex:1;min-width:120px}
-.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}.nav h2{margin:0 8px;font-size:20px;min-width:210px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.bar input{flex:2;min-width:180px}
+.bar select{flex:1;min-width:120px}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav h2{margin:0 8px;font-size:20px;min-width:210px}
 .stats{display:flex;flex-wrap:wrap;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
-.stats div{font-size:13px;color:var(--mute)}.stats strong{display:block;font-size:22px;color:var(--ink)}.stats .bad strong{color:var(--hi)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
-.tl{position:relative;height:640px;overflow-y:auto}.tl-in{position:relative}
+.stats div{font-size:13px;color:var(--mute)}
+.stats strong{display:block;font-size:22px;color:var(--ink)}
+.stats .bad strong{color:var(--hi)}
+.progress-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.progress-head strong{font-size:15px}
+.progress-head span{font-size:13px;color:var(--mute)}
+.progress-track{height:9px;background:#e8ecf4;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--acc);border-radius:99px;transition:width .2s}
+.challenge-fill{background:var(--lo)}
+.tl{position:relative;height:640px;overflow-y:auto}
+.tl-in{position:relative}
 .hr{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);padding-left:8px}
 .ev{position:absolute;border-radius:7px;border-left:4px solid var(--med);background:#fff4dc;padding:3px 8px;font-size:13px;overflow:hidden;cursor:pointer;display:flex;gap:6px;align-items:flex-start}
-.p-high{border-color:var(--hi);background:#fde7ea}.p-low{border-color:var(--lo);background:#e3f5ec}
-.ev.done .t,.chip.done .t,tr.done .t{text-decoration:line-through;opacity:.55}.ev.clash{outline:2px dashed var(--hi)}
+.p-high{border-color:var(--hi);background:#fde7ea}
+.p-low{border-color:var(--lo);background:#e3f5ec}
+.ev.done .t,.chip.done .t,tr.done .t{text-decoration:line-through;opacity:.55}
+.ev.clash{outline:2px dashed var(--hi)}
 .ev input{width:auto;margin-top:3px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr)}.dow{padding:8px;font-size:12px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr)}
+.dow{padding:8px;font-size:12px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line)}
 .cell{min-height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;min-width:0}
-.cell.out{background:#f6f8fb;color:var(--mute)}.cell.sel{box-shadow:inset 0 0 0 2px var(--acc)}
-.cell .d{display:flex;justify-content:space-between;font-size:12px}.cell .d button{padding:0 6px;border:0;background:none;color:var(--acc)}
-.cell .d .n{cursor:pointer;font-weight:600}.cell.today .n{color:var(--acc)}
+.cell.out{background:#f6f8fb;color:var(--mute)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.cell .d{display:flex;justify-content:space-between;font-size:12px}
+.cell .d button{padding:0 6px;border:0;background:none;color:var(--acc)}
+.cell .d .n{cursor:pointer;font-weight:600}
+.cell.today .n{color:var(--acc)}
 .chip{display:block;width:100%;text-align:left;font-size:12px;padding:2px 5px;margin-top:2px;border-radius:5px;border:0;border-left:3px solid var(--med);background:#fff4dc;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.chip.p-high{border-color:var(--hi);background:#fde7ea}.chip.p-low{border-color:var(--lo);background:#e3f5ec}.chip.clash{outline:1px dashed var(--hi)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
-.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:#e8ecf4}.empty{padding:36px;text-align:center;color:var(--mute)}
+.chip.p-high{border-color:var(--hi);background:#fde7ea}
+.chip.p-low{border-color:var(--lo);background:#e3f5ec}
+.chip.clash{outline:1px dashed var(--hi)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:#e8ecf4}
+.empty{padding:36px;text-align:center;color:var(--mute)}
 #modal{position:fixed;inset:0;background:#10182899;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;z-index:5}
-#modal.open{display:flex}.sheet{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:20px}
-.sheet h3{margin:0 0 14px}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g .w{grid-column:1/-1}.g>div{min-width:0}
-.row{display:flex;gap:8px;align-items:center}.sub{display:flex;gap:8px;align-items:center;padding:4px 0}.sub input[type=checkbox]{width:auto}.sub span{flex:1}
+#modal.open{display:flex}
+.sheet{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:20px}
+.sheet h3{margin:0 0 14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g .w{grid-column:1/-1}
+.g>div{min-width:0}
+.row{display:flex;gap:8px;align-items:center}
+.sub{display:flex;gap:8px;align-items:center;padding:4px 0}
+.sub input[type=checkbox]{width:auto}
+.sub span{flex:1}
 .hist{font-size:13px;color:var(--mute);max-height:120px;overflow:auto;margin:6px 0 0;padding-left:16px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;gap:8px}
-#toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw}#toast .warn{background:#a15c00}#toast .err{background:var(--hi)}
-.auth{max-width:380px;margin:12vh auto;padding:24px}.auth h1{margin:0 0 4px;letter-spacing:.04em}.auth p{color:var(--mute);margin:0 0 16px}.auth .f{margin-bottom:12px}
-@media(max-width:640px){.g{grid-template-columns:1fr}.cell{min-height:72px}.chip{font-size:11px}}
-@media(prefers-reduced-motion:no-preference){.sheet{animation:up .15s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}}}
-</style></head><body>
-<div id="app"></div><div id="modal"></div><div id="toast"></div>
+#toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw}
+#toast .warn{background:#a15c00}
+#toast .err{background:var(--hi)}
+.auth{max-width:380px;margin:12vh auto;padding:24px}
+.auth h1{margin:0 0 4px;letter-spacing:.04em}
+.auth p{color:var(--mute);margin:0 0 16px}
+.auth .f{margin-bottom:12px}
+@media(max-width:640px){
+ .g{grid-template-columns:1fr}
+ .cell{min-height:72px}
+ .chip{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sheet{animation:up .15s ease-out}
+ @keyframes up{from{transform:translateY(8px);opacity:0}}
+}
+</style>
+</head>
+
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
 <script>
 /* ---------- utils ---------- */
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0'),fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
-const today=()=>fmt(new Date()),mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),hhmm=t=>t.slice(0,5);
-const hrs=m=>(Math.round(m/6)/10)+' h',byStart=(a,b)=>a.start_time.localeCompare(b.start_time);
-function toast(m,k=''){const e=document.createElement('div');e.className=k;e.textContent=m;$('#toast').append(e);setTimeout(()=>e.remove(),k?6000:3000)}
-const S={token:localStorage.getItem('lifeos_token'),user:localStorage.getItem('lifeos_user'),view:'timeline',cur:today(),tasks:[],cats:[],f:{q:'',category_id:'',priority:'',status:''}};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+const parse=s=>{
+  const[y,m,d]=s.split('-').map(Number);
+  return new Date(y,m-1,d);
+};
+
+const addD=(s,n)=>{
+  const d=parse(s);
+  d.setDate(d.getDate()+n);
+  return fmt(d);
+};
+
+const today=()=>fmt(new Date());
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const hhmm=t=>t.slice(0,5);
+
+function time12(t){
+  if(!t)return '';
+  const [h,m]=t.slice(0,5).split(':').map(Number);
+  const suffix=h>=12?'PM':'AM';
+  const hour=h%12||12;
+  return `${hour}:${pad(m)} ${suffix}`;
+}
+
+function hour12(h){
+  const suffix=h>=12?'PM':'AM';
+  return `${h%12||12} ${suffix}`;
+}
+
+const hrs=m=>(Math.round(m/6)/10)+' h';
+const byStart=(a,b)=>a.start_time.localeCompare(b.start_time);
+
+function toast(m,k=''){
+  const e=document.createElement('div');
+  e.className=k;
+  e.textContent=m;
+  $('#toast').append(e);
+  setTimeout(()=>e.remove(),k?6000:3000);
+}
+
+/* ---------- state ---------- */
+
+const S={
+  token:localStorage.getItem('lifeos_token'),
+  user:localStorage.getItem('lifeos_user'),
+  view:'timeline',
+  cur:today(),
+  tasks:[],
+  cats:[],
+  f:{q:'',category_id:'',priority:'',status:''}
+};
+
+/* ---------- challenge ---------- */
+
+const CHALLENGE_START='2026-12-13';
+const CHALLENGE_TOTAL=100;
+
+function challengeData(){
+  const days=Math.floor(
+    (parse(today())-parse(CHALLENGE_START))/86400000
+  );
+
+  const day=days<0?0:Math.min(days+1,CHALLENGE_TOTAL);
+  const percent=Math.round(day/CHALLENGE_TOTAL*100);
+
+  return {
+    day,
+    percent,
+    finished:days>=CHALLENGE_TOTAL
+  };
+}
+
+function renderChallenge(){
+  const c=challengeData();
+
+  $('#challenge').innerHTML=`
+    <div class="progress-card">
+      <div class="progress-head">
+        <strong>100-Day Challenge</strong>
+        <span>${c.finished?'Challenge completed':c.day===0?'Starts soon':`Day ${c.day} / ${CHALLENGE_TOTAL}`}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill challenge-fill" style="width:${c.percent}%"></div>
+      </div>
+      <div style="font-size:12px;color:var(--mute);margin-top:7px">
+        ${c.percent}% completed
+      </div>
+    </div>`;
+}
+
+/* ---------- API ---------- */
 
 async function api(p,o={}){
-  const r=await fetch('/api'+p,{method:o.method||'GET',headers:{'Content-Type':'application/json',...(S.token?{Authorization:'Bearer '+S.token}:{})},body:o.body?JSON.stringify(o.body):undefined});
+  const r=await fetch('/api'+p,{
+    method:o.method||'GET',
+    headers:{
+      'Content-Type':'application/json',
+      ...(S.token?{Authorization:'Bearer '+S.token}:{})
+    },
+    body:o.body?JSON.stringify(o.body):undefined
+  });
+
   const j=await r.json().catch(()=>({}));
-  if(r.status===401&&S.token){logout();throw Error(j.error)}
-  if(!r.ok)throw Error(j.error||'Request failed');return j}
-const guard=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message,'err')}};
-function logout(){localStorage.removeItem('lifeos_token');localStorage.removeItem('lifeos_user');S.token=null;boot()}
+
+  if(r.status===401&&S.token){
+    logout();
+    throw Error(j.error);
+  }
+
+  if(!r.ok)throw Error(j.error||'Request failed');
+  return j;
+}
+
+const guard=f=>async(...a)=>{
+  try{await f(...a)}
+  catch(e){toast(e.message,'err')}
+};
+
+function logout(){
+  localStorage.removeItem('lifeos_token');
+  localStorage.removeItem('lifeos_user');
+  S.token=null;
+  boot();
+}
 
 /* ---------- auth ---------- */
+
 function authScreen(reg=false){
-  $('#app').innerHTML=`<div class="card auth"><h1>LIFEOS</h1><p>${reg?'Create your account':'Log in to your schedule'}</p>
-  ${reg?'<div class="f"><label>Name</label><input id="an" autocomplete="name"></div>':''}
-  <div class="f"><label>Email</label><input id="ae" type="email" autocomplete="email"></div>
-  <div class="f"><label>Password</label><input id="ap" type="password" autocomplete="${reg?'new':'current'}-password"></div>
-  <button class="pri" id="ago" style="width:100%">${reg?'Create account':'Log in'}</button>
-  <p style="margin-top:12px"><a href="#" id="asw">${reg?'I already have an account':'Create an account'}</a></p></div>`;
-  $('#asw').onclick=e=>{e.preventDefault();authScreen(!reg)};
-  $('#ago').onclick=guard(async()=>{const r=await api(reg?'/auth/register':'/auth/login',{method:'POST',body:{name:reg?$('#an').value:undefined,email:$('#ae').value,password:$('#ap').value}});
-    S.token=r.token;S.user=r.name;localStorage.setItem('lifeos_token',r.token);localStorage.setItem('lifeos_user',r.name);boot()})}
+  $('#app').innerHTML=`
+    <div class="card auth">
+      <h1>LIFEOS</h1>
+      <p>${reg?'Create your account':'Log in to your schedule'}</p>
+      ${reg?'<div class="f"><label>Name</label><input id="an" autocomplete="name"></div>':''}
+      <div class="f"><label>Email</label><input id="ae" type="email" autocomplete="email"></div>
+      <div class="f"><label>Password</label><input id="ap" type="password" autocomplete="${reg?'new':'current'}-password"></div>
+      <button class="pri" id="ago" style="width:100%">${reg?'Create account':'Log in'}</button>
+      <p style="margin-top:12px">
+        <a href="#" id="asw">${reg?'I already have an account':'Create an account'}</a>
+      </p>
+    </div>`;
+
+  $('#asw').onclick=e=>{
+    e.preventDefault();
+    authScreen(!reg);
+  };
+
+  $('#ago').onclick=guard(async()=>{
+    const r=await api(reg?'/auth/register':'/auth/login',{
+      method:'POST',
+      body:{
+        name:reg?$('#an').value:undefined,
+        email:$('#ae').value,
+        password:$('#ap').value
+      }
+    });
+
+    S.token=r.token;
+    S.user=r.name;
+
+    localStorage.setItem('lifeos_token',r.token);
+    localStorage.setItem('lifeos_user',r.name);
+
+    boot();
+  });
+}
 
 /* ---------- shell ---------- */
+
 async function boot(){
   if(!S.token)return authScreen();
-  $('#app').innerHTML=`<header><b>LIFEOS</b><nav>${['timeline','calendar','list','history'].map(v=>`<button data-act="view" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</nav><div class="sp"></div>
-  <span>${esc(S.user)}</span><button class="pri" data-act="new">Add task</button><button class="out" data-act="logout">Log out</button></header>
-  <main><div class="bar" id="bar"><input id="fq" type="search" placeholder="Search title, description, notes" aria-label="Search tasks">
-  <select id="fc" aria-label="Category"></select><select id="fp" aria-label="Priority"><option value="">Any priority</option><option>high</option><option>medium</option><option>low</option></select>
-  <select id="fs" aria-label="Status"><option value="">Any status</option><option>pending</option><option>completed</option></select></div>
-  <div id="nav"></div><div id="stats"></div><div id="view"></div></main>`;
-  let t;$('#fq').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.f.q=e.target.value.trim();reload()},250)};
-  for(const[id,k]of[['fc','category_id'],['fp','priority'],['fs','status']])$('#'+id).onchange=e=>{S.f[k]=e.target.value;reload()};
-  await guard(async()=>{S.cats=await api('/categories');fillCats();await load()})()}
-function fillCats(){$('#fc').innerHTML='<option value="">Any category</option>'+S.cats.map(c=>`<option value="${c.category_id}"${S.f.category_id==c.category_id?' selected':''}>${esc(c.name)}</option>`).join('')}
+
+  $('#app').innerHTML=`
+    <header>
+      <b>LIFEOS</b>
+      <nav>
+        ${['timeline','calendar','list','history'].map(v=>
+          `<button data-act="view" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`
+        ).join('')}
+      </nav>
+      <div class="sp"></div>
+      <span>${esc(S.user)}</span>
+      <button class="pri" data-act="new">Add task</button>
+      <button class="out" data-act="logout">Log out</button>
+    </header>
+
+    <main>
+      <div id="challenge"></div>
+
+      <div class="bar" id="bar">
+        <input id="fq" type="search" placeholder="Search title, description, notes" aria-label="Search tasks">
+        <select id="fc" aria-label="Category"></select>
+        <select id="fp" aria-label="Priority">
+          <option value="">Any priority</option>
+          <option>high</option>
+          <option>medium</option>
+          <option>low</option>
+        </select>
+        <select id="fs" aria-label="Status">
+          <option value="">Any status</option>
+          <option>pending</option>
+          <option>completed</option>
+        </select>
+      </div>
+
+      <div id="nav"></div>
+      <div id="stats"></div>
+      <div id="view"></div>
+    </main>`;
+
+  let t;
+
+  $('#fq').oninput=e=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      S.f.q=e.target.value.trim();
+      reload();
+    },250);
+  };
+
+  for(const[id,k]of[
+    ['fc','category_id'],
+    ['fp','priority'],
+    ['fs','status']
+  ]){
+    $('#'+id).onchange=e=>{
+      S.f[k]=e.target.value;
+      reload();
+    };
+  }
+
+  renderChallenge();
+
+  await guard(async()=>{
+    S.cats=await api('/categories');
+    fillCats();
+    await load();
+  })();
+}
+
+function fillCats(){
+  $('#fc').innerHTML=
+    '<option value="">Any category</option>'+
+    S.cats.map(c=>
+      `<option value="${c.category_id}"${S.f.category_id==c.category_id?' selected':''}>${esc(c.name)}</option>`
+    ).join('');
+}
+
 const reload=guard(()=>load());
-function grid(){const f=parse(S.cur);f.setDate(1);const s=addD(fmt(f),-f.getDay());return{start:s,end:addD(s,41)}}
+
+function grid(){
+  const f=parse(S.cur);
+  f.setDate(1);
+  const s=addD(fmt(f),-f.getDay());
+  return{start:s,end:addD(s,41)};
+}
+
 async function load(){
-  const p=new URLSearchParams();for(const k in S.f)if(S.f[k])p.set(k,S.f[k]);
-  if(S.view==='history'){S.hist=await api('/history')}
-  else{if(S.view!=='list'){const g=grid();p.set('from',g.start);p.set('to',g.end)}S.tasks=await api('/tasks?'+p)}
-  render()}
+  const p=new URLSearchParams();
+
+  for(const k in S.f){
+    if(S.f[k])p.set(k,S.f[k]);
+  }
+
+  if(S.view==='history'){
+    S.hist=await api('/history');
+  }else{
+    if(S.view!=='list'){
+      const g=grid();
+      p.set('from',g.start);
+      p.set('to',g.end);
+    }
+
+    S.tasks=await api('/tasks?'+p);
+  }
+
+  render();
+}
 
 /* ---------- derived data ---------- */
-function clashes(items){const s=new Set();for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];
-  if(a.occ_date===b.occ_date&&mins(a.start_time)<mins(b.end_time)&&mins(b.start_time)<mins(a.end_time)){s.add(a.task_id+'@'+a.occ_date);s.add(b.task_id+'@'+b.occ_date)}}return s}
-const key=t=>t.task_id+'@'+t.occ_date,dur=t=>mins(t.end_time)-mins(t.start_time);
+
+function clashes(items){
+  const s=new Set();
+
+  for(let i=0;i<items.length;i++){
+    for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j];
+
+      if(
+        a.occ_date===b.occ_date&&
+        mins(a.start_time)<mins(b.end_time)&&
+        mins(b.start_time)<mins(a.end_time)
+      ){
+        s.add(a.task_id+'@'+a.occ_date);
+        s.add(b.task_id+'@'+b.occ_date);
+      }
+    }
+  }
+
+  return s;
+}
+
+const key=t=>t.task_id+'@'+t.occ_date;
+const dur=t=>mins(t.end_time)-mins(t.start_time);
 
 /* ---------- render ---------- */
-function render(){
-  document.querySelectorAll('header nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
-  const v=S.view,dl=parse(S.cur);
-  $('#bar').style.display=v==='history'?'none':'flex';
-  $('#nav').innerHTML=v==='list'||v==='history'?'':`<div class="nav"><button data-act="prev" aria-label="Previous">‹</button><button data-act="today">Today</button><button data-act="next" aria-label="Next">›</button>
-   <h2>${v==='timeline'?dl.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):dl.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2></div>`;
-  const day=S.tasks.filter(t=>t.occ_date===S.cur),cl=clashes(day),planned=day.reduce((a,t)=>a+dur(t),0),done=day.filter(t=>t.status==='completed').reduce((a,t)=>a+dur(t),0);
-  $('#stats').innerHTML=v==='list'||v==='history'?'':`<div class="stats"><div>Planned on ${esc(S.cur)}<strong>${hrs(planned)}</strong></div><div>Completed<strong>${hrs(done)}</strong></div><div>Tasks<strong>${day.length}</strong></div><div class="${cl.size?'bad':''}">Overlapping<strong>${cl.size}</strong></div></div>`;
-  $('#view').innerHTML=v==='timeline'?timeline(day,cl):v==='calendar'?calendar():v==='list'?listView():histView();
-  if(v==='timeline'){const tl=$('.tl');if(tl)tl.scrollTop=Math.max(0,(day.length?mins(day.sort(byStart)[0].start_time):420)/60*56-30)}}
 
-function layout(items){const out=[];let cluster=[],ends=[],mx=0;const fin=()=>cluster.forEach(c=>c.n=ends.length);
-  items.forEach(t=>{const s=mins(t.start_time),e=mins(t.end_time);if(cluster.length&&s>=mx){fin();cluster=[];ends=[]}
-    let l=ends.findIndex(x=>x<=s);if(l<0){l=ends.length;ends.push(0)}ends[l]=e;mx=cluster.length?Math.max(mx,e):e;const o={t,l};cluster.push(o);out.push(o)});fin();return out}
+function render(){
+  document.querySelectorAll('header nav button').forEach(b=>
+    b.classList.toggle('on',b.dataset.v===S.view)
+  );
+
+  const v=S.view;
+  const dl=parse(S.cur);
+
+  renderChallenge();
+
+  $('#bar').style.display=v==='history'?'none':'flex';
+
+  $('#nav').innerHTML=v==='list'||v==='history'?'':`
+    <div class="nav">
+      <button data-act="prev" aria-label="Previous">‹</button>
+      <button data-act="today">Today</button>
+      <button data-act="next" aria-label="Next">›</button>
+      <h2>${v==='timeline'
+        ?dl.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+        :dl.toLocaleDateString(undefined,{month:'long',year:'numeric'})}
+      </h2>
+    </div>`;
+
+  const day=S.tasks.filter(t=>t.occ_date===S.cur);
+  const cl=clashes(day);
+  const planned=day.reduce((a,t)=>a+dur(t),0);
+  const done=day.filter(t=>t.status==='completed').reduce((a,t)=>a+dur(t),0);
+  const completedCount=day.filter(t=>t.status==='completed').length;
+  const totalCount=day.length;
+  const dailyPercent=totalCount
+    ?Math.round(completedCount/totalCount*100)
+    :0;
+
+  $('#stats').innerHTML=v==='list'||v==='history'?'':`
+    <div class="stats">
+      <div>Planned<strong>${hrs(planned)}</strong></div>
+      <div>Completed time<strong>${hrs(done)}</strong></div>
+      <div>Tasks<strong>${totalCount}</strong></div>
+      <div>Completed tasks<strong>${completedCount}/${totalCount}</strong></div>
+      <div class="${cl.size?'bad':''}">Overlapping<strong>${cl.size}</strong></div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-head">
+        <strong>Daily Progress</strong>
+        <span>${dailyPercent}% · ${completedCount}/${totalCount} tasks</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${dailyPercent}%"></div>
+      </div>
+    </div>`;
+
+  $('#view').innerHTML=
+    v==='timeline'?timeline(day,cl):
+    v==='calendar'?calendar():
+    v==='list'?listView():
+    histView();
+
+  if(v==='timeline'){
+    const tl=$('.tl');
+    if(tl){
+      tl.scrollTop=Math.max(
+        0,
+        (day.length?mins(day.sort(byStart)[0].start_time):420)/60*56-30
+      );
+    }
+  }
+}
+
+function layout(items){
+  const out=[];
+  let cluster=[],ends=[],mx=0;
+
+  const fin=()=>cluster.forEach(c=>c.n=ends.length);
+
+  items.forEach(t=>{
+    const s=mins(t.start_time),e=mins(t.end_time);
+
+    if(cluster.length&&s>=mx){
+      fin();
+      cluster=[];
+      ends=[];
+    }
+
+    let l=ends.findIndex(x=>x<=s);
+
+    if(l<0){
+      l=ends.length;
+      ends.push(0);
+    }
+
+    ends[l]=e;
+    mx=cluster.length?Math.max(mx,e):e;
+
+    const o={t,l};
+    cluster.push(o);
+    out.push(o);
+  });
+
+  fin();
+  return out;
+}
+
+/* ---------- timeline ---------- */
+
 function timeline(day,cl){
-  const H=56;let h='';for(let i=0;i<24;i++)h+=`<div class="hr" style="top:${i*H}px">${pad(i)}:00</div>`;
-  const evs=layout([...day].sort(byStart)).map(({t,l,n})=>`<div class="ev p-${t.priority} ${t.status==='completed'?'done':''} ${cl.has(key(t))?'clash':''}" data-act="edit" data-id="${t.task_id}"
-    style="top:${mins(t.start_time)/60*H}px;height:${Math.max(24,dur(t)/60*H-2)}px;left:calc(56px + (100% - 64px)*${l/n});width:calc((100% - 64px)/${n} - 3px)">
-    <input type="checkbox" data-act="toggle" data-id="${t.task_id}" data-date="${t.occ_date}" ${t.status==='completed'?'checked':''} aria-label="Mark ${esc(t.title)} completed">
-    <div><div class="t"><b>${esc(t.title)}</b>${t.recurrence_rule!=='none'?' ↻':''}</div><small>${hhmm(t.start_time)}–${hhmm(t.end_time)}${cl.has(key(t))?' · overlaps':''}</small></div></div>`).join('');
-  return `<div class="card tl"><div class="tl-in" style="height:${24*H}px">${h}${evs}${day.length?'':`<div class="empty" style="position:absolute;top:${7*H}px;left:0;right:0">Nothing planned. Use “Add task” to schedule this day.</div>`}</div></div>`}
+  const H=56;
+  let h='';
+
+  for(let i=0;i<24;i++){
+    h+=`<div class="hr" style="top:${i*H}px">${hour12(i)}</div>`;
+  }
+
+  const evs=layout([...day].sort(byStart)).map(({t,l,n})=>`
+    <div class="ev p-${t.priority} ${t.status==='completed'?'done':''} ${cl.has(key(t))?'clash':''}"
+      data-act="edit" data-id="${t.task_id}"
+      style="top:${mins(t.start_time)/60*H}px;height:${Math.max(24,dur(t)/60*H-2)}px;left:calc(56px + (100% - 64px)*${l/n});width:calc((100% - 64px)/${n} - 3px)">
+      <input type="checkbox" data-act="toggle" data-id="${t.task_id}" data-date="${t.occ_date}" ${t.status==='completed'?'checked':''} aria-label="Mark ${esc(t.title)} completed">
+      <div>
+        <div class="t"><b>${esc(t.title)}</b>${t.recurrence_rule!=='none'?' ↻':''}</div>
+        <small>${time12(t.start_time)}–${time12(t.end_time)}${cl.has(key(t))?' · overlaps':''}</small>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="card tl">
+      <div class="tl-in" style="height:${24*H}px">
+        ${h}${evs}
+        ${day.length?'':`
+          <div class="empty" style="position:absolute;top:${7*H}px;left:0;right:0">
+            Nothing planned. Use “Add task” to schedule this day.
+          </div>`}
+      </div>
+    </div>`;
+}
+
+/* ---------- calendar ---------- */
+
 function calendar(){
-  const g=grid(),cm=parse(S.cur).getMonth(),by={};S.tasks.forEach(t=>(by[t.occ_date]=by[t.occ_date]||[]).push(t));
-  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow">${d}</div>`).join('');
-  for(let i=0;i<42;i++){const d=addD(g.start,i),L=(by[d]||[]).sort(byStart),c=clashes(L);
-    h+=`<div class="cell ${parse(d).getMonth()!==cm?'out':''} ${d===S.cur?'sel':''} ${d===today()?'today':''}"><div class="d"><span class="n" data-act="day" data-date="${d}">${+d.slice(8)}</span><button data-act="new" data-date="${d}" aria-label="Add task on ${d}">+</button></div>
-    ${L.slice(0,3).map(t=>`<button class="chip p-${t.priority} ${t.status==='completed'?'done':''} ${c.has(key(t))?'clash':''}" data-act="edit" data-id="${t.task_id}"><span class="t">${hhmm(t.start_time)} ${esc(t.title)}</span></button>`).join('')}
-    ${L.length>3?`<small data-act="day" data-date="${d}" style="cursor:pointer">+${L.length-3} more</small>`:''}</div>`}
-  return `<div class="card cal">${h}</div>`}
+  const g=grid();
+  const cm=parse(S.cur).getMonth();
+  const by={};
+
+  S.tasks.forEach(t=>
+    (by[t.occ_date]=by[t.occ_date]||[]).push(t)
+  );
+
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+    .map(d=>`<div class="dow">${d}</div>`).join('');
+
+  for(let i=0;i<42;i++){
+    const d=addD(g.start,i);
+    const L=(by[d]||[]).sort(byStart);
+    const c=clashes(L);
+
+    h+=`
+      <div class="cell ${parse(d).getMonth()!==cm?'out':''} ${d===S.cur?'sel':''} ${d===today()?'today':''}">
+        <div class="d">
+          <span class="n" data-act="day" data-date="${d}">${+d.slice(8)}</span>
+          <button data-act="new" data-date="${d}" aria-label="Add task on ${d}">+</button>
+        </div>
+
+        ${L.slice(0,3).map(t=>`
+          <button class="chip p-${t.priority} ${t.status==='completed'?'done':''} ${c.has(key(t))?'clash':''}"
+            data-act="edit" data-id="${t.task_id}">
+            <span class="t">${time12(t.start_time)} ${esc(t.title)}</span>
+          </button>`).join('')}
+
+        ${L.length>3?`
+          <small data-act="day" data-date="${d}" style="cursor:pointer">
+            +${L.length-3} more
+          </small>`:''}
+      </div>`;
+  }
+
+  return `<div class="card cal">${h}</div>`;
+}
+
+/* ---------- list ---------- */
+
 function listView(){
-  if(!S.tasks.length)return '<div class="card empty">No tasks match. Add one or clear the filters.</div>';
-  return `<div class="card" style="overflow-x:auto"><table><tr><th></th><th>Task</th><th>When</th><th>Category</th><th>Priority</th><th>Repeat</th><th></th></tr>${S.tasks.map(t=>{const sd=t.subtasks.filter(s=>s.status==='completed').length;
-  return `<tr class="${t.status==='completed'&&t.recurrence_rule==='none'?'done':''}"><td>${t.recurrence_rule==='none'?`<input type="checkbox" style="width:auto" data-act="toggle" data-id="${t.task_id}" data-date="${t.task_date}" ${t.status==='completed'?'checked':''} aria-label="Completed">`:''}</td>
-  <td><span class="t"><b>${esc(t.title)}</b></span>${t.subtasks.length?`<br><small>${sd}/${t.subtasks.length} subtasks</small>`:''}</td><td>${t.task_date}<br><small>${hhmm(t.start_time)}–${hhmm(t.end_time)}</small></td>
-  <td>${t.category?`<span class="tag">${esc(t.category)}</span>`:''}</td><td>${t.priority}</td><td>${t.recurrence_rule}</td>
-  <td style="white-space:nowrap"><button data-act="edit" data-id="${t.task_id}">Edit</button> <button class="danger" data-act="del" data-id="${t.task_id}">Delete</button></td></tr>`}).join('')}</table></div>`}
+  if(!S.tasks.length){
+    return '<div class="card empty">No tasks match. Add one or clear the filters.</div>';
+  }
+
+  return `
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <tr>
+          <th></th><th>Task</th><th>Active dates</th><th>Time</th>
+          <th>Category</th><th>Priority</th><th>Repeat</th><th></th>
+        </tr>
+
+        ${S.tasks.map(t=>{
+          const sd=t.subtasks.filter(s=>s.status==='completed').length;
+          const start=t.task_start_date||t.task_date;
+          const end=t.task_end_date||start;
+
+          return `
+            <tr class="${t.status==='completed'&&t.recurrence_rule==='none'?'done':''}">
+              <td>
+                ${t.recurrence_rule==='none'?`
+                  <input type="checkbox" style="width:auto"
+                    data-act="toggle" data-id="${t.task_id}"
+                    data-date="${t.occ_date}"
+                    ${t.status==='completed'?'checked':''}
+                    aria-label="Completed">`:''}
+              </td>
+
+              <td>
+                <span class="t"><b>${esc(t.title)}</b></span>
+                ${t.subtasks.length?`<br><small>${sd}/${t.subtasks.length} subtasks</small>`:''}
+              </td>
+
+              <td>${start}<br><small>to ${end}</small></td>
+              <td>${time12(t.start_time)}–${time12(t.end_time)}</td>
+              <td>${t.category?`<span class="tag">${esc(t.category)}</span>`:''}</td>
+              <td>${t.priority}</td>
+              <td>${t.recurrence_rule}</td>
+
+              <td style="white-space:nowrap">
+                <button data-act="edit" data-id="${t.task_id}">Edit</button>
+                <button class="danger" data-act="del" data-id="${t.task_id}">Delete</button>
+              </td>
+            </tr>`;
+        }).join('')}
+      </table>
+    </div>`;
+}
+
+/* ---------- history ---------- */
+
 function histView(){
-  if(!(S.hist||[]).length)return '<div class="card empty">History appears here as you add, edit, complete and delete tasks.</div>';
-  return `<div class="card"><table><tr><th>When</th><th>Action</th><th>Task</th></tr>${S.hist.map(x=>{const s=x.snapshot||{},t=s.after||s;return `<tr><td>${esc(x.created_at)}</td><td>${esc(x.action.replace('_',' '))}</td><td>${esc(t.title||'#'+x.task_id)}</td></tr>`}).join('')}</table></div>`}
+  if(!(S.hist||[]).length){
+    return '<div class="card empty">History appears here as you add, edit, complete and delete tasks.</div>';
+  }
+
+  return `
+    <div class="card">
+      <table>
+        <tr><th>When</th><th>Action</th><th>Task</th></tr>
+        ${S.hist.map(x=>{
+          const s=x.snapshot||{};
+          const t=s.after||s;
+
+          return `
+            <tr>
+              <td>${esc(x.created_at)}</td>
+              <td>${esc(x.action.replace('_',' '))}</td>
+              <td>${esc(t.title||'#'+x.task_id)}</td>
+            </tr>`;
+        }).join('')}
+      </table>
+    </div>`;
+}
 
 /* ---------- task form ---------- */
-const REM=[['','No reminder'],[0,'At start time'],[5,'5 min before'],[15,'15 min before'],[30,'30 min before'],[60,'1 hour before'],[1440,'1 day before']];
+
+const REM=[
+  ['','No reminder'],
+  [0,'At start time'],
+  [5,'5 min before'],
+  [15,'15 min before'],
+  [30,'30 min before'],
+  [60,'1 hour before'],
+  [1440,'1 day before']
+];
+
 function openForm(t,date){
-  const v=t||{title:'',description:'',category_id:'',task_date:date||S.cur,start_time:'',end_time:'',priority:'medium',reminder_minutes:'',recurrence_rule:'none',notes:''};
-  $('#modal').innerHTML=`<form class="sheet" id="tf"><h3>${t?'Edit task':'Add task'}</h3><div class="g">
-  <div class="w"><label for="f-title">Task title</label><input id="f-title" required maxlength="200" value="${esc(v.title)}"></div>
-  <div class="w"><label for="f-desc">Task description</label><textarea id="f-desc" rows="2">${esc(v.description)}</textarea></div>
-  <div><label for="f-cat">Category</label><div class="row"><select id="f-cat"><option value="">None</option>${S.cats.map(c=>`<option value="${c.category_id}"${v.category_id==c.category_id?' selected':''}>${esc(c.name)}</option>`).join('')}</select><button type="button" data-act="newcat" aria-label="New category">+</button></div></div>
-  <div><label for="f-date">Date</label><input id="f-date" type="date" required value="${v.task_date}"></div>
-  <div><label for="f-st">Start time</label><input id="f-st" type="time" required value="${hhmm(v.start_time)}"></div>
-  <div><label for="f-et">End time</label><input id="f-et" type="time" required value="${hhmm(v.end_time)}"></div>
-  <div><label for="f-pri">Priority</label><select id="f-pri">${['low','medium','high'].map(p=>`<option${v.priority===p?' selected':''}>${p}</option>`).join('')}</select></div>
-  <div><label for="f-rem">Reminder</label><select id="f-rem">${REM.map(([k,l])=>`<option value="${k}"${String(v.reminder_minutes??'')===String(k)?' selected':''}>${l}</option>`).join('')}</select></div>
-  <div class="w"><label for="f-rep">Repeat</label><select id="f-rep">${['none','daily','weekly','monthly'].map(r=>`<option value="${r}"${v.recurrence_rule===r?' selected':''}>${r==='none'?'Does not repeat':r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select>
-  ${t&&v.recurrence_rule!=='none'?'<small>Edits apply to every repeat of this task.</small>':''}</div>
-  <div class="w"><label for="f-notes">Notes</label><textarea id="f-notes" rows="2">${esc(v.notes)}</textarea></div></div>
-  ${t?`<div style="margin-top:14px"><label>Subtasks</label><div id="subs"></div><div class="row"><input id="sub-new" placeholder="New subtask"><button type="button" data-act="addsub" data-id="${t.task_id}">Add</button></div>
-   <label style="margin-top:12px">History</label><ul class="hist" id="th"><li>Loading…</li></ul></div>`:''}
-  <div class="row" style="margin-top:18px;justify-content:flex-end"><button type="button" data-act="close">Cancel</button><button class="pri">${t?'Save changes':'Add task'}</button></div></form>`;
-  $('#modal').classList.add('open');$('#f-title').focus();
+  const start=t
+    ?(t.task_start_date||t.task_date)
+    :(date||S.cur);
+
+  const end=t
+    ?(t.task_end_date||start)
+    :start;
+
+  const v=t||{
+    title:'',
+    description:'',
+    category_id:'',
+    task_date:start,
+    task_start_date:start,
+    task_end_date:end,
+    start_time:'',
+    end_time:'',
+    priority:'medium',
+    reminder_minutes:'',
+    recurrence_rule:'none',
+    notes:''
+  };
+
+  $('#modal').innerHTML=`
+    <form class="sheet" id="tf">
+      <h3>${t?'Edit task':'Add task'}</h3>
+
+      <div class="g">
+        <div class="w">
+          <label for="f-title">Task title</label>
+          <input id="f-title" required maxlength="200" value="${esc(v.title)}">
+        </div>
+
+        <div class="w">
+          <label for="f-desc">Task description</label>
+          <textarea id="f-desc" rows="2">${esc(v.description)}</textarea>
+        </div>
+
+        <div>
+          <label for="f-cat">Category</label>
+          <div class="row">
+            <select id="f-cat">
+              <option value="">None</option>
+              ${S.cats.map(c=>
+                `<option value="${c.category_id}"${v.category_id==c.category_id?' selected':''}>${esc(c.name)}</option>`
+              ).join('')}
+            </select>
+            <button type="button" data-act="newcat" aria-label="New category">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="f-start-date">Start Date</label>
+          <input id="f-start-date" type="date" required value="${start}">
+        </div>
+
+        <div>
+          <label for="f-end-date">End Date</label>
+          <input id="f-end-date" type="date" required value="${end}">
+        </div>
+
+        <div>
+          <label for="f-st">Start time</label>
+          <input id="f-st" type="time" required value="${hhmm(v.start_time||'')}">
+        </div>
+
+        <div>
+          <label for="f-et">End time</label>
+          <input id="f-et" type="time" required value="${hhmm(v.end_time||'')}">
+        </div>
+
+        <div>
+          <label for="f-pri">Priority</label>
+          <select id="f-pri">
+            ${['low','medium','high'].map(p=>
+              `<option${v.priority===p?' selected':''}>${p}</option>`
+            ).join('')}
+          </select>
+        </div>
+
+        <div>
+          <label for="f-rem">Reminder</label>
+          <select id="f-rem">
+            ${REM.map(([k,l])=>
+              `<option value="${k}"${String(v.reminder_minutes??'')===String(k)?' selected':''}>${l}</option>`
+            ).join('')}
+          </select>
+        </div>
+
+        <div class="w">
+          <label for="f-rep">Repeat</label>
+          <select id="f-rep">
+            ${['none','daily','weekly','monthly'].map(r=>
+              `<option value="${r}"${v.recurrence_rule===r?' selected':''}>${r==='none'?'Does not repeat':r[0].toUpperCase()+r.slice(1)}</option>`
+            ).join('')}
+          </select>
+          <small>Repeat applies only between Start Date and End Date.</small>
+          ${t&&v.recurrence_rule!=='none'?'<small>Edits apply to every repeat of this task.</small>':''}
+        </div>
+
+        <div class="w">
+          <label for="f-notes">Notes</label>
+          <textarea id="f-notes" rows="2">${esc(v.notes)}</textarea>
+        </div>
+      </div>
+
+      ${t?`
+        <div style="margin-top:14px">
+          <label>Subtasks</label>
+          <div id="subs"></div>
+
+          <div class="row">
+            <input id="sub-new" placeholder="New subtask">
+            <button type="button" data-act="addsub" data-id="${t.task_id}">Add</button>
+          </div>
+
+          <label style="margin-top:12px">History</label>
+          <ul class="hist" id="th"><li>Loading…</li></ul>
+        </div>`:''}
+
+      <div class="row" style="margin-top:18px;justify-content:flex-end">
+        <button type="button" data-act="close">Cancel</button>
+        <button class="pri">${t?'Save changes':'Add task'}</button>
+      </div>
+    </form>`;
+
+  $('#modal').classList.add('open');
+  $('#f-title').focus();
   $('#tf').dataset.id=t?t.task_id:'';
-  if(t){subs(t.task_id);guard(async()=>{const h=await api(`/tasks/${t.task_id}/history`);$('#th').innerHTML=h.map(x=>`<li>${esc(x.action.replace('_',' '))} · ${esc(x.created_at)}</li>`).join('')})()}}
-function subs(id){const t=S.tasks.find(x=>x.task_id==id);if(!t||!$('#subs'))return;
-  $('#subs').innerHTML=t.subtasks.map(s=>`<div class="sub"><input type="checkbox" data-act="togglesub" data-id="${s.task_id}" data-pid="${id}" ${s.status==='completed'?'checked':''}><span class="${s.status==='completed'?'t':''}" style="${s.status==='completed'?'text-decoration:line-through':''}">${esc(s.title)}</span><button type="button" class="danger" data-act="delsub" data-id="${s.task_id}" data-pid="${id}">Remove</button></div>`).join('')||'<small>No subtasks yet.</small>'}
+
+  if(t){
+    subs(t.task_id);
+
+    guard(async()=>{
+      const h=await api(`/tasks/${t.task_id}/history`);
+      $('#th').innerHTML=h.map(x=>
+        `<li>${esc(x.action.replace('_',' '))} · ${esc(x.created_at)}</li>`
+      ).join('');
+    })();
+  }
+}
+
+function subs(id){
+  const t=S.tasks.find(x=>x.task_id==id);
+  if(!t||!$('#subs'))return;
+
+  $('#subs').innerHTML=t.subtasks.map(s=>`
+    <div class="sub">
+      <input type="checkbox" data-act="togglesub" data-id="${s.task_id}" data-pid="${id}" ${s.status==='completed'?'checked':''}>
+      <span class="${s.status==='completed'?'t':''}" style="${s.status==='completed'?'text-decoration:line-through':''}">${esc(s.title)}</span>
+      <button type="button" class="danger" data-act="delsub" data-id="${s.task_id}" data-pid="${id}">Remove</button>
+    </div>`).join('')||'<small>No subtasks yet.</small>';
+}
+
 const closeForm=()=>$('#modal').classList.remove('open');
+
+/* ---------- save task ---------- */
+
 document.addEventListener('submit',guard(async e=>{
-  if(e.target.id!=='tf')return;e.preventDefault();const id=e.target.dataset.id;
-  const body={title:$('#f-title').value,description:$('#f-desc').value,category_id:$('#f-cat').value||null,task_date:$('#f-date').value,start_time:$('#f-st').value,end_time:$('#f-et').value,
-    priority:$('#f-pri').value,reminder_minutes:$('#f-rem').value,recurrence_rule:$('#f-rep').value,notes:$('#f-notes').value};
-  const r=await api(id?'/tasks/'+id:'/tasks',{method:id?'PUT':'POST',body});
-  closeForm();S.cur=body.task_date;await load();
-  r.conflicts.length?toast('Saved, but it overlaps with: '+r.conflicts.map(c=>`${c.title} (${hhmm(c.start_time)}–${hhmm(c.end_time)})`).join(', '),'warn'):toast('Saved')}));
+  if(e.target.id!=='tf')return;
+
+  e.preventDefault();
+
+  const id=e.target.dataset.id;
+  const startDate=$('#f-start-date').value;
+  const endDate=$('#f-end-date').value;
+
+  if(!startDate||!endDate){
+    return toast('Select both Start Date and End Date','err');
+  }
+
+  if(endDate<startDate){
+    return toast('End Date must be on or after Start Date','err');
+  }
+
+  const body={
+    title:$('#f-title').value,
+    description:$('#f-desc').value,
+    category_id:$('#f-cat').value||null,
+
+    task_date:startDate,
+    task_start_date:startDate,
+    task_end_date:endDate,
+
+    start_time:$('#f-st').value,
+    end_time:$('#f-et').value,
+    priority:$('#f-pri').value,
+    reminder_minutes:$('#f-rem').value,
+    recurrence_rule:$('#f-rep').value,
+    notes:$('#f-notes').value
+  };
+
+  const r=await api(id?'/tasks/'+id:'/tasks',{
+    method:id?'PUT':'POST',
+    body
+  });
+
+  closeForm();
+  S.cur=body.task_start_date;
+  await load();
+
+  r.conflicts.length
+    ?toast('Saved, but it overlaps with: '+r.conflicts.map(c=>
+      `${c.title} (${time12(c.start_time)}–${time12(c.end_time)})`
+    ).join(', '),'warn')
+    :toast('Saved');
+}));
 
 /* ---------- actions ---------- */
+
 const find=id=>S.tasks.find(t=>t.task_id==id);
+
 document.addEventListener('click',guard(async e=>{
   if(e.target===$('#modal'))return closeForm();
-  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,d=el.dataset;
-  if(a==='toggle'){e.stopPropagation();await api(`/tasks/${d.id}/status`,{method:'PATCH',body:{status:el.checked?'completed':'pending',date:d.date}});return load()}
-  if(a==='view'){S.view=d.v;return load()}
-  if(a==='logout')return logout();
-  if(a==='new')return openForm(null,d.date);
-  if(a==='edit')return openForm(find(d.id));
-  if(a==='close')return closeForm();
-  if(a==='prev'||a==='next'){const n=a==='next'?1:-1;if(S.view==='timeline')S.cur=addD(S.cur,n);else{const x=parse(S.cur);x.setDate(1);x.setMonth(x.getMonth()+n);S.cur=fmt(x)}return load()}
-  if(a==='today'){S.cur=today();return load()}
-  if(a==='day'){S.cur=d.date;S.view='timeline';return load()}
-  if(a==='del'){if(!confirm('Delete this task and its subtasks? The deletion stays in your history.'))return;await api('/tasks/'+d.id,{method:'DELETE'});toast('Deleted');return load()}
-  if(a==='newcat'){const n=prompt('New category name');if(!n)return;const c=await api('/categories',{method:'POST',body:{name:n}});S.cats=await api('/categories');
-    $('#f-cat').innerHTML='<option value="">None</option>'+S.cats.map(x=>`<option value="${x.category_id}">${esc(x.name)}</option>`).join('');$('#f-cat').value=c.category_id;return fillCats()}
-  if(a==='addsub'){const i=$('#sub-new');if(!i.value.trim())return;await api('/tasks',{method:'POST',body:{parent_id:d.id,title:i.value}});i.value='';await load();return subs(d.id)}
-  if(a==='togglesub'){await api(`/tasks/${d.id}/status`,{method:'PATCH',body:{status:el.checked?'completed':'pending'}});await load();return subs(d.pid)}
-  if(a==='delsub'){await api('/tasks/'+d.id,{method:'DELETE'});await load();return subs(d.pid)}}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 
-/* ---------- reminders (read from backend data, fired once per occurrence) ---------- */
-const fired=new Set(JSON.parse(localStorage.getItem('lifeos_fired')||'[]'));
-setInterval(()=>{if(!S.token)return;const now=Date.now();
-  S.tasks.forEach(t=>{if(t.reminder_minutes==null||t.status==='completed'||!t.occ_date)return;const st=new Date(`${t.occ_date}T${hhmm(t.start_time)}:00`).getTime(),at=st-t.reminder_minutes*6e4,k=key(t);
-    if(now>=at&&now<st+6e4*5&&!fired.has(k)){fired.add(k);localStorage.setItem('lifeos_fired',JSON.stringify([...fired].slice(-200)));toast(`Reminder: ${t.title} at ${hhmm(t.start_time)}`,'warn');
-      if(window.Notification&&Notification.permission==='granted')new Notification('LIFEOS',{body:`${t.title} at ${hhmm(t.start_time)}`})}})},30000);
-if(window.Notification&&Notification.permission==='default')document.addEventListener('click',()=>Notification.requestPermission(),{once:true});
+  const el=e.target.closest('[data-act]');
+  if(!el)return;
+
+  const a=el.dataset.act;
+  const d=el.dataset;
+
+  if(a==='toggle'){
+    e.stopPropagation();
+
+    await api(`/tasks/${d.id}/status`,{
+      method:'PATCH',
+      body:{
+        status:el.checked?'completed':'pending',
+        date:d.date
+      }
+    });
+
+    return load();
+  }
+
+  if(a==='view'){
+    S.view=d.v;
+    return load();
+  }
+
+  if(a==='logout')return logout();
+
+  if(a==='new')return openForm(null,d.date);
+
+  if(a==='edit')return openForm(find(d.id));
+
+  if(a==='close')return closeForm();
+
+  if(a==='prev'||a==='next'){
+    const n=a==='next'?1:-1;
+
+    if(S.view==='timeline'){
+      S.cur=addD(S.cur,n);
+    }else{
+      const x=parse(S.cur);
+      x.setDate(1);
+      x.setMonth(x.getMonth()+n);
+      S.cur=fmt(x);
+    }
+
+    return load();
+  }
+
+  if(a==='today'){
+    S.cur=today();
+    return load();
+  }
+
+  if(a==='day'){
+    S.cur=d.date;
+    S.view='timeline';
+    return load();
+  }
+
+  if(a==='del'){
+    if(!confirm('Delete this task and its subtasks? The deletion stays in your history.'))return;
+
+    await api('/tasks/'+d.id,{method:'DELETE'});
+    toast('Deleted');
+    return load();
+  }
+
+  if(a==='newcat'){
+    const n=prompt('New category name');
+    if(!n)return;
+
+    const c=await api('/categories',{
+      method:'POST',
+      body:{name:n}
+    });
+
+    S.cats=await api('/categories');
+
+    $('#f-cat').innerHTML=
+      '<option value="">None</option>'+
+      S.cats.map(x=>
+        `<option value="${x.category_id}">${esc(x.name)}</option>`
+      ).join('');
+
+    $('#f-cat').value=c.category_id;
+    return fillCats();
+  }
+
+  if(a==='addsub'){
+    const i=$('#sub-new');
+    if(!i.value.trim())return;
+
+    await api('/tasks',{
+      method:'POST',
+      body:{parent_id:d.id,title:i.value}
+    });
+
+    i.value='';
+    await load();
+    return subs(d.id);
+  }
+
+  if(a==='togglesub'){
+    await api(`/tasks/${d.id}/status`,{
+      method:'PATCH',
+      body:{status:el.checked?'completed':'pending'}
+    });
+
+    await load();
+    return subs(d.pid);
+  }
+
+  if(a==='delsub'){
+    await api('/tasks/'+d.id,{method:'DELETE'});
+    await load();
+    return subs(d.pid);
+  }
+}));
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeForm();
+});
+
+/* ---------- reminders ---------- */
+
+const fired=new Set(
+  JSON.parse(localStorage.getItem('lifeos_fired')||'[]')
+);
+
+setInterval(()=>{
+  if(!S.token)return;
+
+  const now=Date.now();
+
+  S.tasks.forEach(t=>{
+    if(
+      t.reminder_minutes==null||
+      t.status==='completed'||
+      !t.occ_date
+    )return;
+
+    const st=new Date(
+      `${t.occ_date}T${hhmm(t.start_time)}:00`
+    ).getTime();
+
+    const at=st-t.reminder_minutes*6e4;
+    const k=key(t);
+
+    if(now>=at&&now<st+6e4*5&&!fired.has(k)){
+      fired.add(k);
+
+      localStorage.setItem(
+        'lifeos_fired',
+        JSON.stringify([...fired].slice(-200))
+      );
+
+      toast(`Reminder: ${t.title} at ${time12(t.start_time)}`,'warn');
+
+      if(window.Notification&&Notification.permission==='granted'){
+        new Notification('LIFEOS',{
+          body:`${t.title} at ${time12(t.start_time)}`
+        });
+      }
+    }
+  });
+},30000);
+
+if(window.Notification&&Notification.permission==='default'){
+  document.addEventListener(
+    'click',
+    ()=>Notification.requestPermission(),
+    {once:true}
+  );
+}
+
 boot();
-</script></body></html>
+</script>
+</body>
+</html>
